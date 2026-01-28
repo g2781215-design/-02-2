@@ -1,0 +1,105 @@
+using System;
+using System.Collections.Generic;
+
+namespace DesignPrinciplesExample
+{
+    public static class AppConfig
+    {
+        public static string ConnectionString =
+            "Server=myServer;Database=myDb;User Id=myUser;Password=myPass;";
+    }
+
+    public class Logger
+    {
+        public void Log(string level, string message)
+        {
+            Console.WriteLine($"{level}: {message}");
+        }
+    }
+
+    public class DatabaseService
+    {
+        public void Connect()
+        {
+            string cs = AppConfig.ConnectionString;
+            // Логика подключения к базе данных
+        }
+    }
+
+    public class User
+    {
+        public string Name { get; set; }
+        public string Email { get; set; }
+    }
+
+    public class UserManager
+    {
+        private List<User> users = new List<User>();
+
+        private int FindIndexByEmail(string email)
+        {
+            for (int i = 0; i < users.Count; i++)
+            {
+                if (users[i].Email == email) return i;
+            }
+            return -1;
+        }
+
+        public void AddUser(User user)
+        {
+            users.Add(user);
+            Console.WriteLine("Пользователь добавлен");
+        }
+
+        public void RemoveUser(string email)
+        {
+            int index = FindIndexByEmail(email);
+            if (index != -1)
+            {
+                users.RemoveAt(index);
+                Console.WriteLine("Пользователь удален");
+            }
+        }
+
+        public void UpdateUser(string email, string newName)
+        {
+            int index = FindIndexByEmail(email);
+            if (index != -1)
+            {
+                users[index].Name = newName;
+                Console.WriteLine("Пользователь обновлен");
+            }
+        }
+
+        public void ShowUsers()
+        {
+            foreach (var u in users)
+            {
+                Console.WriteLine($"{u.Name} | {u.Email}");
+            }
+        }
+    }
+
+    class Program
+    {
+        static void Main()
+        {
+            Logger logger = new Logger();
+            UserManager manager = new UserManager();
+
+            manager.AddUser(new User { Name = "Аскар", Email = "askar@mail.com" });
+            manager.AddUser(new User { Name = "Али", Email = "ali@mail.com" });
+
+            logger.Log("INFO", "Все пользователи:");
+            manager.ShowUsers();
+
+            manager.UpdateUser("ali@mail.com", "Али Хан");
+            logger.Log("INFO", "После обновления:");
+            manager.ShowUsers();
+
+            manager.RemoveUser("askar@mail.com");
+            logger.Log("INFO", "После удаления:");
+            manager.ShowUsers();
+        }
+    }
+}
